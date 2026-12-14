@@ -218,6 +218,16 @@
     background:repeating-linear-gradient(135deg,#fff 0 7px,var(--rosa2) 7px 14px)}
   .candle:nth-child(even){height:48px;background:repeating-linear-gradient(135deg,#fff 0 7px,var(--lila) 7px 14px)}
   .candle::before{content:'';position:absolute;left:50%;top:-8px;width:2px;height:9px;background:#3a2a2a;transform:translateX(-50%)}
+  /* Velas con forma de número (ej. 2 y 1) */
+  .candles.nums{justify-content:center;gap:10px;bottom:68%}
+  .candle.num{width:auto;height:auto;background:none;border-radius:0;display:flex;justify-content:center}
+  .candle.num::before{top:-7px}
+  .candle.num .digit{display:block;font-family:'Poppins',sans-serif;font-weight:600;font-size:86px;line-height:.74;
+    padding-top:3px;color:transparent;-webkit-text-stroke:2px #fff;
+    background:repeating-linear-gradient(135deg,#fff 0 7px,var(--rosa2) 7px 14px);-webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 4px 0 rgba(120,30,80,.55)) drop-shadow(0 6px 12px rgba(0,0,0,.35));user-select:none}
+  .candle.num:nth-child(even) .digit{background-image:repeating-linear-gradient(135deg,#fff 0 7px,var(--lila) 7px 14px)}
+  .candle.num .flame-hit{height:130%;bottom:auto;top:-40px}
   .flame{position:absolute;left:50%;bottom:calc(100% + 6px);width:16px;height:28px;margin-left:-8px;
     border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;
     background:radial-gradient(ellipse at 50% 75%,#fff 0%,#fff6b0 25%,#ffc93c 50%,#ff7a2e 80%,transparent 82%);
@@ -232,7 +242,7 @@
   .smoke{position:absolute;left:50%;bottom:calc(100% + 4px);width:8px;height:8px;margin-left:-4px;border-radius:50%;
     background:rgba(230,225,240,.6);filter:blur(3px);opacity:0;pointer-events:none}
   .candle.off .smoke{animation:smoke 2.2s ease-out forwards}
-  .candle.off .smoke:nth-child(4){animation-delay:.25s}
+  .candle.off .smoke:nth-child(4),.candle.num.off .smoke:nth-child(5){animation-delay:.25s}
   @keyframes smoke{0%{opacity:.8;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(14px,-90px) scale(5)}}
   .cake-actions{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;margin-top:2rem;
     opacity:0;transition:opacity 1s 1s}
@@ -441,7 +451,8 @@ const CONFIG = {
   cumpleanera: "Sopi",
   musica: "musica.mp3",
   fotoFinal: "fotos/final.jpg",
-  velas: 5,                 // cuántas velas tiene el pastel
+  edad: 21,                 // velas con forma de número (pon "" o null para usar velitas normales)
+  velas: 5,                 // cuántas velitas normales, si no se usa "edad"
   galeria: "galeria/",      // carpeta de las fotos del carrusel (1.jpg, 2.jpg, 3.jpg...)
   // posicion (opcional): qué parte de la foto se ve en el marco: "top" = arriba, "center", "bottom"
   mensajes: [
@@ -749,8 +760,14 @@ function buildCarousel(srcs) {
 const candlesEl = document.getElementById("candles"), cakeEl = document.getElementById("cake");
 const note = document.getElementById("cakeNote"), micBtn = document.getElementById("micBtn");
 const meter = document.getElementById("meter"), meterBar = meter.querySelector("i");
-candlesEl.innerHTML = Array.from({ length: CONFIG.velas }, () =>
-  `<div class="candle"><div class="flame"></div><div class="flame-hit"></div><div class="smoke"></div><div class="smoke"></div></div>`).join("");
+const candleInner = `<div class="flame"></div><div class="flame-hit"></div><div class="smoke"></div><div class="smoke"></div>`;
+const digits = CONFIG.edad ? String(CONFIG.edad).replace(/\D/g, "").split("") : [];
+if (digits.length) {
+  candlesEl.classList.add("nums");
+  candlesEl.innerHTML = digits.map(d => `<div class="candle num"><span class="digit">${d}</span>${candleInner}</div>`).join("");
+} else {
+  candlesEl.innerHTML = Array.from({ length: CONFIG.velas }, () => `<div class="candle">${candleInner}</div>`).join("");
+}
 const candles = [...candlesEl.children];
 let cakeDone = false;
 
@@ -810,7 +827,7 @@ async function startMic() {
     const dt = now - last; last = now;
     if (level > .12) {                                        // soplido fuerte y sostenido
       strong += dt;
-      if (strong > 180) {                                     // cada ~0.18 s de soplido se apaga una vela
+      if (strong > (digits.length ? 450 : 180)) {             // con pocas velas hay que soplar un poquito más
         strong = 0;
         const lit = candles.filter(c => !c.classList.contains("off"));
         blowOne(lit[Math.floor(Math.random() * lit.length)]);
