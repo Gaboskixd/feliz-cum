@@ -338,11 +338,13 @@
     .st-final-l{left:6%;width:110px} .st-final-r{right:8%;width:90px}
     .final.show .st-final-l{transform:translateY(-62%) rotate(-8deg)}
     .final.show .st-final-r{transform:translateY(-70%) rotate(8deg)}
-    .final-photo .st-final-l2{top:0;left:50%;width:88px;transform:translate(-50%,0) rotate(0)}
-    .final.show .st-final-l2{transform:translate(-50%,-72%) rotate(-4deg)}
-    /* el de la amiga: se asoma por la esquina de abajo a la derecha */
-    .final-photo .st-final-r2{top:auto;bottom:0;right:-3%;width:92px}
-    .final.show .st-final-r2{transform:translate(14%,52%) rotate(8deg)}
+    /* la chica: pegada DELANTE de la foto en la esquina de abajo a la izquierda */
+    .final-photo .st-final-l2{z-index:3;top:auto;bottom:0;left:0;width:92px;transform:translate(0,20%) rotate(0) scale(.6)}
+    .final.show .st-final-l2{transform:translate(6%,36%) rotate(-8deg)}
+    /* el de la amiga: pegado DELANTE de la foto en la esquina de abajo a la derecha
+       (antes iba detrás y la foto lo tapaba casi entero) */
+    .final-photo .st-final-r2{z-index:3;top:auto;bottom:0;right:0;width:96px;transform:translate(0,20%) rotate(0) scale(.6)}
+    .final.show .st-final-r2{transform:translate(-6%,30%) rotate(8deg)}
   }
 
   #music{position:fixed;bottom:1.2rem;right:1.2rem;z-index:70;width:52px;height:52px;border-radius:50%;
